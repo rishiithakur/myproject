@@ -768,6 +768,33 @@ button,a,.svc-card,.gal-card,.rev-card,.host-card,.con-lnk,.svc-mini,.gc,.tag,.f
       <button class="btn-more" id="btn-more" style="display:none" onclick="moreGallery()">Load More</button>
     </div>
   </div>
+   <script>
+async function loadGallery() {
+  const { data, error } = await supabaseClient
+    .from("gallery")
+    .select("*");
+
+  const grid = document.getElementById("gal-grid");
+
+  if (error) {
+    console.log(error);
+    grid.innerHTML = "Error loading gallery";
+    return;
+  }
+
+  grid.innerHTML = "";
+
+  data.forEach(item => {
+    grid.innerHTML += `
+      <div class="gal-card">
+        <img src="${item.image_url}" alt="${item.title}">
+      </div>
+    `;
+  });
+}
+
+window.addEventListener("DOMContentLoaded", loadGallery);
+</script>
   <footer class="site-footer">
     <div class="foot-accent-line"></div>
     <div class="foot-top">
@@ -1039,10 +1066,36 @@ button,a,.svc-card,.gal-card,.rev-card,.host-card,.con-lnk,.svc-mini,.gc,.tag,.f
     <div class="price-chip" id="o-price"></div>
     <div class="fg"><label>Project Details *</label><textarea class="fi" id="o-msg" placeholder="Describe your project — references, colours, style..."></textarea></div>
     <div class="notice" style="margin-bottom:14px"><span class="notice-ico"><img src="https://res.cloudinary.com/dbcldqjnl/image/upload/q_auto/f_auto/v1775803571/express-delivery_eherxg.png" alt="note" class="emoji-icon" style="width:15px;height:15px;" loading="lazy"></span><span>No refund once work begins. Delivery: 3–5 business days.</span></div>
-    <button class="btn-sub" id="btn-order" onclick="doOrder()">Submit Order</button>
+    <button class="btn-sub" onclick="submitOrder(event)">
   </div>
 </div>
+<script>
+async function submitOrder(e) {
+  e.preventDefault();
 
+  const name = document.querySelector('[name="name"]').value;
+  const email = document.querySelector('[name="email"]').value;
+  const service = document.querySelector('[name="service"]').value;
+  const message = document.querySelector('[name="message"]').value;
+
+  const { error } = await supabaseClient.from("orders").insert([
+    { name, email, service, message }
+  ]);
+
+  if (error) {
+    alert("Error saving ❌");
+    return;
+  }
+
+  await fetch("https://formspree.io/f/xwvakebk", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, service, message })
+  });
+
+  alert("Order submitted 🔥");
+}
+</script>
 <!-- REVIEW MODAL -->
 <div class="overlay" id="review-modal">
   <div class="modal">
@@ -1628,6 +1681,85 @@ document.addEventListener('mousemove',function(e){_cx=e.clientX;_cy=e.clientY;})
 
 /* Auto load gallery on page load so home glimpse works */
 loadGallery();
+   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+<script>
+const supabase = supabase.createClient(
+  "https://yyeatieukjjvqpnkygmd.supabase.co",
+  "sb_publishable_1jU1pPcTYYvYjhMtjo-ZjQ_T2qaWcIG"
+);
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+<script>
+const supabaseClient = supabase.createClient(
+  "https://yyeatieukjjvqpnkygmd.supabase.co",
+  "sb_publishable_1jU1pPcTYYvYjhMtjo-ZjQ_T2qaWcIG"
+);
+</script>
+
+   
 </body>
 </html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+<script>
+const supabaseClient = supabase.createClient(
+  "https://yyeatieukjjvqpnkygmd.supabase.co",
+  "sb_publishable_1jU1pPcTYYvYjhMtjo-ZjQ_T2qaWcIG"
+);
+
+// ================= GALLERY =================
+async function loadGallery() {
+  const { data, error } = await supabaseClient
+    .from("gallery")
+    .select("*");
+
+  const grid = document.querySelector(".gal-grid");
+
+  if (error) {
+    console.log(error);
+    return;
+  }
+
+  grid.innerHTML = "";
+
+  data.forEach(item => {
+    grid.innerHTML += `
+      <div class="gal-card">
+        <img src="${item.image_url}" alt="${item.title}">
+      </div>
+    `;
+  });
+}
+
+window.addEventListener("DOMContentLoaded", loadGallery);
+
+
+// ================= ORDER =================
+async function submitOrder(e) {
+  e.preventDefault();
+
+  const name = document.querySelector('[name="name"]').value;
+  const email = document.querySelector('[name="email"]').value;
+  const service = document.querySelector('[name="service"]').value;
+  const message = document.querySelector('[name="message"]').value;
+
+  const { error } = await supabaseClient.from("orders").insert([
+    { name, email, service, message }
+  ]);
+
+  if (error) {
+    alert("Error saving ❌");
+    return;
+  }
+
+  await fetch("https://formspree.io/f/xwvakebk", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, service, message })
+  });
+
+  alert("Order submitted 🔥");
+}
+</script>
